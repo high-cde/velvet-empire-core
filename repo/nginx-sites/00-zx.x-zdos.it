@@ -54,6 +54,7 @@ location ^~ /dom-rpc {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
     server_name zx.x-zdos.it;
+    include /etc/nginx/snippets/zdos-gtag.conf;  # tag Google unico (chiusura 2026-11-28)
     include /etc/nginx/snippets/zdos-firma.conf;  # firma ZDOS/OurVelvet (rollback: /var/backups/firma/20261128-0224/rollback.sh)
 
     ssl_certificate /etc/letsencrypt/live/zx.x-zdos.it/fullchain.pem;

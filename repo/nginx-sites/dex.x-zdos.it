@@ -1,5 +1,6 @@
 server {
     server_name dex.x-zdos.it;
+    include /etc/nginx/snippets/zdos-gtag.conf;  # tag Google unico (chiusura 2026-11-28)
 
 
     root /var/www/dex-xzdos;

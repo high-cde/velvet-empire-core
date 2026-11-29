@@ -66,12 +66,25 @@ server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
     server_name x-zdos.it;
+    include /etc/nginx/snippets/zdos-gtag.conf;  # tag Google unico (chiusura 2026-11-28)
     include /etc/nginx/snippets/zdos-firma.conf;  # firma ZDOS/OurVelvet (rollback: /var/backups/firma/20261128-0224/rollback.sh)
+    include /etc/nginx/snippets/ov-agents.conf;  # personaggi IA + gioco merito + stelle/lofi (rollback: /var/backups/ov-agents/20261128-2131/rollback.sh)
+    include /etc/nginx/snippets/zdos-lsd-revoca.conf;  # DX-27 pagina revoca mint L$D (rollback: /var/backups/zdesk-lsd/20261128-1452/rollback.sh)
+    include /etc/nginx/snippets/zdos-lsd-liquidita.conf;  # pagina liquidita L$D (rollback: /var/backups/lsd-liquidita/20261128-1550/rollback.sh)
+    include /etc/nginx/snippets/zdos-lsd-trasparenza.conf;  # trasparenza L$D + firme A4JY5 (rollback: /var/backups/lsd-verde/20261128-1601/rollback.sh)
     include /etc/nginx/snippets/zdos-defi.conf;  # pannello DeFi unico (rollback: /var/backups/defi-panel/20261128-0250/rollback.sh)
+    include /etc/nginx/snippets/zdos-ecosistema.conf;  # mappa pubblica ecosistema (rollback: /var/backups/ecosistema/20261128-1546/rollback.sh)
+    include /etc/nginx/snippets/zdos-launcher.conf;  # ZLang Launcher demo + piano (rollback: /var/backups/launcher/20261128-2117/rollback.sh)
+    include /etc/nginx/snippets/zdos-promo.conf;  # spazi promo 24h (rollback: /var/backups/promo/20261129-0012/rollback.sh)
+    include /etc/nginx/snippets/zdos-sales.conf;  # pagine di vendita + API pagamenti ZDOS1.3 (rollback: /var/backups/zdos-pay/20261128-2201/rollback.sh)
+    include /etc/nginx/snippets/zdos-app.conf;  # App ZDOS L$D PWA/TWA (rollback: /var/backups/app/20261128-2149/rollback.sh)
+    include /etc/nginx/snippets/zdos-old-paths.conf;  # percorsi vecchi + service-worker.js (rollback: vedi lo snippet)
 
     # ÆSIR · Filiera (admin, auth staff esistente)
     location = /aesir { return 301 /aesir/; }
     location ^~ /aesir/api/ {
+        sub_filter "<!--zdos-no-gtag-aesir-->" "";
+        sub_filter_once on;
         auth_basic "ZDOS staff";
         auth_basic_user_file /etc/nginx/htpasswd-velvet-staff;
         limit_except GET { deny all; }
@@ -83,6 +96,8 @@ server {
         add_header X-Robots-Tag "noindex, nofollow" always;
     }
     location ^~ /aesir/ {
+        sub_filter "<!--zdos-no-gtag-aesir-->" "";
+        sub_filter_once on;
         auth_basic "ZDOS staff";
         auth_basic_user_file /etc/nginx/htpasswd-velvet-staff;
         alias /var/www/aesir/;
@@ -395,7 +410,19 @@ add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" alway
         proxy_set_header X-Real-IP $remote_addr;
         add_header Cache-Control "no-store, no-cache, must-revalidate";
     }
-    location ^~ /radar {
+    # Radar 18+ non e il Meat Radar: /radar18 va su ourvelvet.online.
+    # Rollback: /var/backups/ov-radar/20261128-2304/rollback-radar-v2.sh
+    location ^~ /radar18 {
+        return 301 https://ourvelvet.online/radar18/;
+    }
+    location = /radar {
+        proxy_pass http://127.0.0.1:8878/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        add_header Cache-Control "no-store, no-cache, must-revalidate";
+    }
+    location ^~ /radar/ {
         proxy_pass http://127.0.0.1:8878/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
@@ -466,9 +493,22 @@ add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" alway
         add_header Access-Control-Allow-Origin *;
     }
 
+    # Home pulita (index-clean 20261128-1315): senza il pulsante flottante dock; tag Google invariato. Rollback: /var/backups/index-clean/20261128-1315/rollback.sh
+    location = / {
+        sub_filter "</head>" "<script src=\"/zdos-tag.js\" defer></script></head>";
+        sub_filter_once on;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Strict-Transport-Security "max-age=15552000" always;
+        try_files /index.html =404;
+    }
+
     location / {
         proxy_set_header Accept-Encoding "";
-        sub_filter "</body>" "<script src=\"/zdos-assets/zdos-dock.js\" defer></script></body>";
+        sub_filter "</body>" "<script src=\"/zdos-assets/zdos-dock.js\" defer></script><script src=\"/ov-agents/ov-ambient.js?v=2\" defer></script></body>";
+        sub_filter "</head>" "<script src=\"/zdos-tag.js\" defer></script></head>";  # tag Google unico (location con sub_filter proprio)
         sub_filter_once on;
         try_files $uri $uri/ =404;
     }

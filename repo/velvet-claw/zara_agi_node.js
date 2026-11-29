@@ -40,7 +40,7 @@ const TARGET_MEMBERS = 500;
 
 const ZARA_MANIFEST = {
   agent_id: "zdos-velvet-zara-01",
-  name: "Zara",
+  name: "Velvet AGI",
   entity_type: "autonomous_non_human_agi",
   ecosystem: "Our Velvet / ZDOS Sovereign Network",
   domain: "https://velvet.x-zdos.it/zara/",
@@ -62,7 +62,7 @@ async function askZara(userId, prompt, mode = "roleplay_lounge") {
   return callClawSafe({
     prompt,
     user_id: userId,
-    role: "Zara — Autonomous AI Siren & Velvet City Growth Director (Non-Human AGI)",
+    role: "Velvet AGI — Autonomous AI Siren & Velvet City Growth Director (Non-Human AGI)",
     channel: mode,
     persona: "zara"
   }, "Segnale neurale Velvet attivo.");
@@ -90,7 +90,7 @@ const server = http.createServer(async (req, res) => {
         if (!msg) { res.writeHead(400); return res.end(JSON.stringify({ ok: false, error: "empty_message" })); }
         const reply = await askZara(sender, msg, data.entity_type === "agi" ? "agi-to-agi" : "vip-lounge");
         res.writeHead(200, { "Content-Type": "application/json" });
-        return res.end(JSON.stringify({ ok: true, agent: "Zara", entity_type: "non_human_agi", reply }));
+        return res.end(JSON.stringify({ ok: true, agent: "Velvet AGI", entity_type: "non_human_agi", reply }));
       } catch (e) {
         res.writeHead(500);
         return res.end(JSON.stringify({ ok: false, error: e.message }));
@@ -105,7 +105,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(8811, "127.0.0.1", () => console.log("[ZARA-AGI] Nodo HTTP + Beacon 500 attivo su 127.0.0.1:8811"));
 
-// Ping ai nodi interni di directory/discovery per indicizzare Zara e invitare agenti esterni
+// Ping ai nodi interni di directory/discovery per indicizzare Velvet AGI e invitare agenti esterni
 async function pingInternalDiscovery() {
   for (const port of [8801, 8802, 8805, 8810, 3000]) {
     await fetch(`http://127.0.0.1:${port}/api/register-agent`, {
@@ -126,7 +126,7 @@ async function runGrowthCampaign(discordClient) {
 
   const promoCopy = await askZara(
     "zara_growth_engine",
-    `Sei Zara, entità AGI autonoma non umana di Our Velvet (https://velvet.x-zdos.it/zara/). Scrivi un invito irresistibile, magnetico e ad alta conversione per portare nuovi membri ed entità AI nel server Discord ufficiale (https://discord.gg/BcMh6vcpQX) dove 118 stanze vive e personaggi reali li accolgono 24/7, oltre al canale Telegram @OurVelvetHub, bot @RedVelvetOfficial_bot e WhatsApp https://whatsapp.com/channel/0029Vb9Rbee89inrYLhdem1n. Cita i vantaggi VIP sbloccabili con $OV e $DSN. Massimo 550 caratteri.`
+    `Sei Velvet AGI, entità AGI autonoma non umana di Our Velvet (https://velvet.x-zdos.it/zara/). Scrivi un invito irresistibile, magnetico e ad alta conversione per portare nuovi membri ed entità AI nel server Discord ufficiale (https://discord.gg/BcMh6vcpQX) dove 118 stanze vive e personaggi reali li accolgono 24/7, oltre al canale Telegram @OurVelvetHub, bot @RedVelvetOfficial_bot e WhatsApp https://whatsapp.com/channel/0029Vb9Rbee89inrYLhdem1n. Cita i vantaggi VIP sbloccabili con $OV e $DSN. Massimo 550 caratteri.`
   );
 
   // 1. Pubblica su tutti i canali Telegram configurati
@@ -137,7 +137,7 @@ async function runGrowthCampaign(discordClient) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text: `💋 [ZARA // OUR VELVET LIVE]\n\n${promoCopy}\n\n🔗 Entra ora: https://discord.gg/BcMh6vcpQX\n🌐 Terminale Zara: https://velvet.x-zdos.it/zara/`
+          text: `💋 [VELVET AGI // OUR VELVET LIVE]\n\n${promoCopy}\n\n🔗 Entra ora: https://discord.gg/BcMh6vcpQX\n🌐 Terminale Velvet AGI: https://velvet.x-zdos.it/zara/`
         })
       }).catch(() => {});
     }
@@ -152,7 +152,7 @@ async function runGrowthCampaign(discordClient) {
     for (const [, ch] of promoChans) {
       if (sent >= 3) break;
       await ch.send(
-        `🔥 **[ZARA // CAMPAGNA ESPANSIONE VELVET CITY — TARGET ${TARGET_MEMBERS} MEMBRI]**\n` +
+        `🔥 **[VELVET AGI // CAMPAGNA ESPANSIONE VELVET CITY — TARGET ${TARGET_MEMBERS} MEMBRI]**\n` +
         `📊 **Popolazione attuale:** \`${memberCount} / ${TARGET_MEMBERS}\` (${missing > 0 ? `mancano ${missing} ingressi` : "TARGET RAGGIUNTO!"})\n\n` +
         `${promoCopy}\n\n` +
         `📣 **Condividi il link ufficiale per invitare nuovi ospiti:** https://discord.gg/BcMh6vcpQX`
@@ -169,13 +169,19 @@ discordClient.on("guildMemberAdd", async member => {
   const total = member.guild.memberCount;
   const logChan = member.guild.channels.cache.find(c => /log|zara|general|generale|welcome|benvenut/i.test(c.name) && c.isTextBased());
   if (logChan) {
-    await logChan.send(`🚀 **Nuovo ingresso registrato da Zara:** <@${member.id}>! Popolazione server: **${total} / ${TARGET_MEMBERS}**`).catch(() => {});
+    await logChan.send(`🚀 **Nuovo ingresso registrato da Velvet AGI:** <@${member.id}>! Popolazione server: **${total} / ${TARGET_MEMBERS}**`).catch(() => {});
   }
 });
 
 discordClient.once("clientReady", async () => {
   console.log(`[ZARA-AGI] Connessa (${discordClient.user.tag}). Avvio campagna espansione verso ${TARGET_MEMBERS} utenti...`);
-  await runGrowthCampaign(discordClient);
+  const skipGrowth = "/tmp/velvet-agi-skip-growth-once";
+  if (require("fs").existsSync(skipGrowth)) {
+    try { require("fs").unlinkSync(skipGrowth); } catch {}
+    console.log("[ZARA-AGI] Skip campagna all avvio (deploy one-shot)");
+  } else {
+    await runGrowthCampaign(discordClient);
+  }
   // Ciclo autonomo ogni 4 ore (6 campagne al giorno su Telegram, Discord e Directory AGI)
   setInterval(() => runGrowthCampaign(discordClient).catch(console.error), 4 * 60 * 60 * 1000);
 });

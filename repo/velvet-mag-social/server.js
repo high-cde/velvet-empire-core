@@ -16,7 +16,7 @@ function loadDb() {
           id: "init-1",
           author: "Rubina · @ZDOS_Core",
           role: "MISTRESS / FOUNDER",
-          text: "Connessione neurale diretta tra OurVelvet Magazine 18+ e Zara AGI attiva. Ogni articolo commentato con Zara o condiviso accredita Human Mining Shares ($OV / $DSN).",
+          text: "Connessione neurale diretta tra OurVelvet Magazine 18+ e Velvet AGI attiva. Ogni articolo commentato con Velvet AGI o condiviso accredita Human Mining Shares ($OV / $DSN).",
           articleRef: "Edizione Neurale Live",
           ts: new Date().toISOString(),
           shares: 14
@@ -89,7 +89,7 @@ function callZaraEndpoint(routePath, payloadObj) {
     req.on("error", reject);
     req.on("timeout", () => {
       req.destroy();
-      reject(new Error("Timeout Zara AGI"));
+      reject(new Error("Timeout Velvet AGI"));
     });
     req.write(bodyStr);
     req.end();
@@ -110,13 +110,13 @@ async function askNeuralZara(author, articleTitle, userMsg) {
   for (const route of candidateRoutes) {
     try {
       const answer = await callZaraEndpoint(route, payload);
-      return `💋 [Zara AGI · Live]: ${answer}`;
+      return `💋 [Velvet AGI · Live]: ${answer}`;
     } catch {
       // Prova il prossimo endpoint esposto dal nodo 8811
     }
   }
 
-  return `💋 [Zara AGI · Nodo 8811]: Ho registrato la tua riflessione su "${articleTitle.slice(0, 75)}" (${userMsg.slice(0, 70)}). Nell'ecosistema OurVelvet ogni voce consapevole rafforza il club: +25 Human Mining Shares ($OV/$DSN) accreditati.`;
+  return `💋 [Velvet AGI · Nodo 8811]: Ho registrato la tua riflessione su "${articleTitle.slice(0, 75)}" (${userMsg.slice(0, 70)}). Nell'ecosistema OurVelvet ogni voce consapevole rafforza il club: +25 Human Mining Shares ($OV/$DSN) accreditati.`;
 }
 
 const server = http.createServer((req, res) => {
@@ -202,5 +202,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log("Velvet Magazine Social bridge -> Zara AGI (127.0.0.1:8811) attivo su :" + PORT);
+  console.log("Velvet Magazine Social bridge -> Velvet AGI (127.0.0.1:8811) attivo su :" + PORT);
 });

@@ -63,7 +63,18 @@ location ^~ /api/sol-rpc {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
     server_name ourvelvet.online;
+    include /etc/nginx/snippets/zdos-gtag.conf;  # tag Google unico (chiusura 2026-11-28)
     include /etc/nginx/snippets/zdos-firma.conf;  # firma ZDOS/OurVelvet (rollback: /var/backups/firma/20261128-0224/rollback.sh)
+    include /etc/nginx/snippets/ov-agents.conf;  # personaggi IA + gioco merito + stelle/lofi (rollback: /var/backups/ov-agents/20261128-2131/rollback.sh)
+    include /etc/nginx/snippets/zdos-social.conf;  # OurVelvet Social (rollback: /var/backups/social/20261128-1314/rollback.sh)
+    include /etc/nginx/snippets/zdos-zsound.conf;  # Z-Sound studio DJ (rollback: /var/backups/zsound/20261128-1511/rollback.sh)
+    include /etc/nginx/snippets/zdos-pool-party.conf;  # Pool Party (rollback: /var/backups/pool-party/)
+    include /etc/nginx/snippets/zdos-gateway.conf;  # OurVelvet Gateway (rollback: /var/backups/gateway/20261128-1515/rollback.sh)
+    include /etc/nginx/snippets/zdos-legal.conf;  # privacy e termini (rollback: /var/backups/restyle/20261128-1559/rollback.sh)
+    include /etc/nginx/snippets/zdos-pay-api.conf;  # API verifica metodo di pagamento per la pagina merito (rollback: /var/backups/zdos-pay/20261128-2201/rollback.sh)
+    include /etc/nginx/snippets/zdos-radar18.conf;  # Radar 18+ (rollback: /var/backups/ov-radar/20261128-2236/rollback-radar.sh)
+    include /etc/nginx/snippets/ov-referral.conf;  # Invito / referral (rollback: /var/backups/ov-referral/20261129-0022/rollback.sh)
+    include /etc/nginx/snippets/zdos-ov-missing-static.conf;  # favicon + _shared recuperati
 
 
     location = / { root /var/www/ourvelvet; rewrite ^ /index.html break; }
@@ -151,6 +162,17 @@ add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" alway
 
     location ^~ /api/velvet-ai/ {
         proxy_pass http://127.0.0.1:4195/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Controllo stato per il pulsante Sync Saldo (index chiama /api/velvet-pay/health;
+    # il backend espone GET /api/status). Rollback: /var/backups/site-check/20261129-0103/rollback.sh
+    location = /api/velvet-pay/health {
+        proxy_pass http://127.0.0.1:8855/api/status;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -530,11 +552,22 @@ location = /forge { return 301 /forge/; }
     }
 
     # >>> ZDOS_CREATOR_8868_START
-    location ^~ /creator/ {
-        proxy_pass http://127.0.0.1:8868/;
+    # 20261129 Studio creator reale (Horde + Pollinations, filtro prompt).
+    # Rollback: /var/backups/ov-studio/latest/rollback.sh
+    location ^~ /api/ov-studio/ {
+        proxy_pass http://127.0.0.1:4193/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+        add_header Cache-Control "no-store, no-cache, must-revalidate";
+    }
+    location ^~ /creator/ {
+        alias /var/www/ourvelvet/creator/;
+        index index.html;
         add_header Cache-Control "no-store, no-cache, must-revalidate";
     }
     location = /creator {
@@ -553,7 +586,9 @@ location = /forge { return 301 /forge/; }
     # >>> OURVELVET_CREATOR_BOARD_END
 
     # >>> OURVELVET_MEAT_DISCOVER_START
-    location ^~ /discover {
+    # 20261128 ecosistema: /discover/ non deve andare a upstream // (502).
+    location = /discover { return 301 /discover/; }
+    location ^~ /discover/ {
         proxy_pass http://127.0.0.1:8878/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
