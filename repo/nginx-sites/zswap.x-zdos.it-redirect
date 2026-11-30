@@ -1,1 +1,25 @@
-/etc/nginx/sites-available/zswap.x-zdos.it-redirect
+# zswap.x-zdos.it -> https://swap.x-zdos.it/ (stesso sito, nome storico senza certificato).
+# Rollback: vedi /var/backups/site-check/
+server {
+    listen 80;
+    listen [::]:80;
+    server_name zswap.x-zdos.it;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt;
+        default_type text/plain;
+    }
+    location / {
+        return 301 https://swap.x-zdos.it$request_uri;
+    }
+
+    location ^~ /api/xzsol/ {
+        proxy_pass http://127.0.0.1:8899/api/xzsol/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        add_header Cache-Control "no-store" always;
+    }
+
+}

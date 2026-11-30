@@ -1,1 +1,111 @@
-/etc/nginx/sites-available/basket.x-zdos.it
+server {
+    # === DOMCOIN_RPC_START ===
+
+    location ^~ /api/vchain/ {
+        proxy_pass http://127.0.0.1:8899/api/vchain/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+location ^~ /dom-rpc {
+        proxy_pass http://127.0.0.1:8896/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    # === DOMCOIN_RPC_END ===
+
+
+    server_name basket.x-zdos.it;
+    include /etc/nginx/snippets/zdos-gtag.conf;  # tag Google unico (chiusura 2026-11-28)
+
+    location ^~ /api/monetary/ {
+        proxy_pass http://127.0.0.1:8890/api/monetary/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    
+    location /api/dex/ {
+        proxy_pass http://127.0.0.1:8897/api/dex/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8864;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+
+    listen 443 ssl http2; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/basket.x-zdos.it/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/basket.x-zdos.it/privkey.pem;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+ # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+server {
+    # === DOMCOIN_RPC_START ===
+    location ^~ /dom-rpc {
+        proxy_pass http://127.0.0.1:8896/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    # === DOMCOIN_RPC_END ===
+
+
+    if ($host = basket.x-zdos.it) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    server_name basket.x-zdos.it;
+    return 404; # managed by Certbot
+
+
+
+    # >>> ZDOS_ORGANISM_INTERSECTION_START
+    location /organism/ {
+        proxy_pass http://127.0.0.1:8851/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    # >>> ZDOS_ORGANISM_INTERSECTION_END
+
+
+    # >>> ZDOS_HUB_APP_START
+    location /hub-app/ {
+        proxy_pass http://127.0.0.1:8864/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    # >>> ZDOS_HUB_APP_END
+
+
+    location ^~ /api/xzsol/ {
+        proxy_pass http://127.0.0.1:8899/api/xzsol/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        add_header Cache-Control "no-store" always;
+    }
+
+}
