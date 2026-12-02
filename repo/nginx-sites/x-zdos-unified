@@ -293,12 +293,6 @@ add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" alway
         try_files $uri $uri/ =404;
     }
 
-    location = /forge { return 301 /forge/; }
-    location ^~ /forge/ {
-        alias /var/www/zdos-portal/;
-        index forge.html;
-        try_files /forge.html =404;
-    }
 
     location ^~ /api/forge/ {
         proxy_pass http://127.0.0.1:8833/;
